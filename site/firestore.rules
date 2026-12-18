@@ -1,0 +1,14 @@
+rules_version = '2';
+// No sign-in: the site works like a normal website. Anything personal is encrypted
+// in the browser before it's stored (secret code for private details, sealed pairs
+// after the draw), so the database only ever holds scrambled text for those parts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /members/{id}          { allow read, write: if id.matches('boi-[A-Za-z]+'); }
+    match /data/users/{id}/{doc} { allow read, write: if id.matches('boi-[A-Za-z]+') && doc in ['auth','key','profile','photo']; }
+    match /game/{id}             { allow read, write: if id in ['state','lock']; }
+    match /boxes/{id}            { allow read, write: if id.matches('boi-[A-Za-z]+'); }
+    match /drops/{id}            { allow read, write: if id.matches('[0-9a-f]{32}_[rpgm]'); }
+    match /locks/{id}            { allow read, write: if id.matches('name-[A-Za-z]+'); }
+  }
+}
